@@ -1,0 +1,16 @@
+{% extends "webui/base.html" %}
+{% block title %}{% if object %}Edit Webhook{% else %}New Webhook{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Edit Webhook{% else %}New Webhook{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card p-6 max-w-2xl mx-auto">
+  <form method="post">
+    {% csrf_token %}
+    {% include "webui/partials/_form_fields.html" %}
+    <div class="flex gap-2 pt-2">
+      <button type="submit" class="btn-primary">{% if object %}Save changes{% else %}Create Webhook{% endif %}</button>
+      <a href="{% if object %}{% url 'webui:webhook_detail' object.pk %}{% else %}{% url 'webui:webhook_list' %}{% endif %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace ready · CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'webui/css/dashboard.css' %}">
+</head>
+<body class="h-full bg-brand-950">
+  <div class="flex min-h-full items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md">
+      <div class="flex justify-center mb-6">
+        <div class="h-12 w-12 rounded-lg bg-emerald-500 flex items-center justify-center text-white">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+      </div>
+      <div class="card p-8 text-center">
+        <h1 class="text-xl font-semibold text-slate-900 mb-1">“{{ company_name }}” is ready</h1>
+        <p class="text-sm text-slate-500 mb-6">Your workspace was created successfully. Log in here:</p>
+
+        <a href="{{ login_url }}" class="btn-primary w-full mb-3">Go to {{ domain_url }}</a>
+
+        <div class="rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-500 break-all ring-1 ring-inset ring-slate-200">
+          {{ login_url }}
+        </div>
+
+        <p class="text-xs text-slate-400 mt-5 text-left">
+          If the button above doesn't load, your browser or network may not resolve
+          <code class="bg-slate-100 px-1 py-0.5 rounded">*.{{ base_domain }}</code>-style subdomains automatically.
+          Try adding an entry for <code class="bg-slate-100 px-1 py-0.5 rounded">{{ domain_url }}</code> to your system's hosts file, or contact your administrator.
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

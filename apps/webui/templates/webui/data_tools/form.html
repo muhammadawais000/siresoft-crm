@@ -1,0 +1,17 @@
+{% extends "webui/base.html" %}
+{% block title %}New Import{% endblock %}
+{% block page_title %}New Import{% endblock %}
+
+{% block content %}
+<div class="card p-6 max-w-2xl mx-auto">
+  <p class="text-sm text-slate-500 mb-4">CSV columns expected for Leads: <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">first_name, last_name, email, phone, company_name, job_title, source</code></p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "webui/partials/_form_fields.html" %}
+    <div class="flex gap-2 pt-2">
+      <button type="submit" class="btn-primary">Start Import</button>
+      <a href="{% url 'webui:import_job_list' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

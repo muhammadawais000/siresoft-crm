@@ -1,0 +1,56 @@
+{% extends "webui/base.html" %}
+{% load activity_extras %}
+{% block title %}{{ lead.full_name }}{% endblock %}
+{% block page_title %}{{ lead.full_name|default:lead.email }}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'webui:lead_update' lead.pk %}" class="btn-secondary">Edit</a>
+  {% if not lead.converted_at %}
+    <form method="post" action="{% url 'webui:lead_convert' lead.pk %}" onsubmit="return confirm('Convert this lead into an Account, Contact and Deal?');">
+      {% csrf_token %}
+      <button type="submit" class="btn-primary">Convert Lead</button>
+    </form>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card p-6">
+  <div class="flex items-center gap-3 mb-5">
+    <span class="badge {{ lead.status|status_badge_class }}">{{ lead.get_status_display }}</span>
+    <span class="text-sm text-slate-400">Score {{ lead.score }}</span>
+  </div>
+
+  <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 text-sm">
+    <div><dt class="text-slate-500">Email</dt><dd class="font-medium text-slate-900">{{ lead.email|default:"—" }}</dd></div>
+    <div><dt class="text-slate-500">Phone</dt><dd class="font-medium text-slate-900">{{ lead.phone|default:"—" }}</dd></div>
+    <div><dt class="text-slate-500">Company</dt><dd class="font-medium text-slate-900">{{ lead.company_name|default:"—" }}</dd></div>
+    <div><dt class="text-slate-500">Job title</dt><dd class="font-medium text-slate-900">{{ lead.job_title|default:"—" }}</dd></div>
+    <div><dt class="text-slate-500">Source</dt><dd class="font-medium text-slate-900">{{ lead.get_source_display }}</dd></div>
+    <div><dt class="text-slate-500">Owner</dt><dd class="font-medium text-slate-900">{{ lead.owner }}</dd></div>
+  </dl>
+
+  {% if lead.notes_summary %}
+    <p class="mt-4 text-sm text-slate-600 border-t border-slate-100 pt-4">{{ lead.notes_summary }}</p>
+  {% endif %}
+
+  {% if lead.converted_at %}
+    <div class="mt-4 rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-inset ring-emerald-200">
+      Converted {{ lead.converted_at|timesince }} ago —
+      {% if lead.converted_account %}<a class="underline" href="{% url 'webui:account_detail' lead.converted_account.pk %}">Account</a>{% endif %}
+      {% if lead.converted_deal %} · <a class="underline" href="{% url 'webui:deal_detail' lead.converted_deal.pk %}">Deal</a>{% endif %}
+    </div>
+  {% else %}
+    <form method="post" action="{% url 'webui:lead_assign' lead.pk %}" class="mt-4 flex items-end gap-2 border-t border-slate-100 pt-4">
+      {% csrf_token %}
+      <div>
+        <label class="field-label">Reassign owner</label>
+        <select class="field-input" name="owner_id">
+          {% for u in users %}<option value="{{ u.pk }}" {% if u.pk == lead.owner_id %}selected{% endif %}>{{ u }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn-secondary">Assign</button>
+    </form>
+  {% endif %}
+</div>
+
+{% include "webui/partials/_note_task_activity_panel.html" %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "webui/base.html" %}
+{% load activity_extras %}
+{% block title %}Tasks{% endblock %}
+{% block page_title %}Tasks{% endblock %}
+{% block page_actions %}
+  <div class="flex gap-1 rounded-md bg-slate-100 p-1">
+    <a href="?show=open" class="px-3 py-1 text-sm rounded {% if show == 'open' %}bg-white shadow-sm font-medium text-slate-900{% else %}text-slate-500{% endif %}">Open</a>
+    <a href="?show=all" class="px-3 py-1 text-sm rounded {% if show == 'all' %}bg-white shadow-sm font-medium text-slate-900{% else %}text-slate-500{% endif %}">All</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="card overflow-x-auto">
+  <table class="table-shell">
+    <thead><tr><th></th><th>Title</th><th>Related to</th><th>Due</th><th>Priority</th><th>Assigned to</th></tr></thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr>
+        <td>
+          <form method="post" action="{% url 'webui:task_complete' task.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="h-4 w-4 rounded border border-slate-300 {% if task.status == 'completed' %}bg-emerald-500 border-emerald-500{% endif %}" {% if task.status == 'completed' %}disabled{% endif %}></button>
+          </form>
+        </td>
+        <td class="{% if task.status == 'completed' %}line-through text-slate-400{% endif %}">{{ task.title }}</td>
+        <td>
+          {% if task.lead %}<a class="text-brand-600 hover:underline" href="{% url 'webui:lead_detail' task.lead.pk %}">{{ task.lead }}</a>
+          {% elif task.account %}<a class="text-brand-600 hover:underline" href="{% url 'webui:account_detail' task.account.pk %}">{{ task.account }}</a>
+          {% elif task.contact %}<a class="text-brand-600 hover:underline" href="{% url 'webui:contact_detail' task.contact.pk %}">{{ task.contact }}</a>
+          {% elif task.deal %}<a class="text-brand-600 hover:underline" href="{% url 'webui:deal_detail' task.deal.pk %}">{{ task.deal }}</a>
+          {% endif %}
+        </td>
+        <td>{{ task.due_date|default:"—" }}</td>
+        <td><span class="badge {{ task.priority|priority_badge_class }}">{{ task.get_priority_display }}</span></td>
+        <td>{{ task.assigned_to }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-slate-400 py-8">No tasks.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

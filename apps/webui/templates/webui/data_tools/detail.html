@@ -1,0 +1,22 @@
+{% extends "webui/base.html" %}
+{% block title %}Import #{{ job.pk }}{% endblock %}
+{% block page_title %}Import #{{ job.pk }}{% endblock %}
+
+{% block content %}
+<div class="card p-6">
+  <span class="badge {% if job.status == 'completed' %}bg-emerald-100 text-emerald-700{% elif job.status == 'failed' %}bg-rose-100 text-rose-700{% elif job.status == 'processing' %}bg-sky-100 text-sky-700{% else %}bg-slate-100 text-slate-500{% endif %} mb-4 inline-block">{{ job.get_status_display }}</span>
+  <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 text-sm">
+    <div><dt class="text-slate-500">Target</dt><dd class="font-medium text-slate-900">{{ job.get_target_model_display }}</dd></div>
+    <div><dt class="text-slate-500">Rows</dt><dd class="font-medium text-slate-900">{{ job.row_count }}</dd></div>
+    <div><dt class="text-slate-500">Succeeded</dt><dd class="font-medium text-emerald-600">{{ job.success_count }}</dd></div>
+    <div><dt class="text-slate-500">Failed</dt><dd class="font-medium text-rose-600">{{ job.error_count }}</dd></div>
+  </dl>
+  {% if job.error_log %}
+    <h3 class="text-sm font-semibold text-slate-700 mt-5 mb-2 border-t border-slate-100 pt-4">Errors</h3>
+    <pre class="text-xs bg-slate-50 rounded-md p-4 overflow-x-auto text-rose-600 whitespace-pre-wrap">{{ job.error_log }}</pre>
+  {% endif %}
+  {% if job.status == "pending" or job.status == "processing" %}
+    <p class="text-sm text-slate-400 mt-4 border-t border-slate-100 pt-4">Still running — refresh this page to check progress.</p>
+  {% endif %}
+</div>
+{% endblock %}

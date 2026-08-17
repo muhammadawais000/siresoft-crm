@@ -1,0 +1,97 @@
+{% load activity_extras %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
+  <!-- Tasks -->
+  <div class="card p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-sm font-semibold text-slate-700">Tasks</h3>
+    </div>
+    <ul class="space-y-2 mb-3">
+      {% for task in object.tasks.all %}
+        <li class="flex items-start gap-2 text-sm">
+          <form method="post" action="{% url 'webui:task_complete' task.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="mt-0.5 h-4 w-4 rounded border border-slate-300 flex items-center justify-center shrink-0 {% if task.status == 'completed' %}bg-emerald-500 border-emerald-500{% endif %}" title="Mark complete" {% if task.status == 'completed' %}disabled{% endif %}></button>
+          </form>
+          <div class="min-w-0 flex-1">
+            <p class="{% if task.status == 'completed' %}line-through text-slate-400{% else %}text-slate-700{% endif %}">{{ task.title }}</p>
+            <p class="text-xs text-slate-400">{% if task.due_date %}Due {{ task.due_date }} · {% endif %}{{ task.assigned_to }}</p>
+          </div>
+          <span class="badge {{ task.priority|priority_badge_class }}">{{ task.get_priority_display }}</span>
+        </li>
+      {% empty %}
+        <li class="text-sm text-slate-400">No tasks yet.</li>
+      {% endfor %}
+    </ul>
+    <details>
+      <summary class="text-sm font-medium text-brand-600 cursor-pointer">+ Add task</summary>
+      <form method="post" action="{% url 'webui:task_add' parent_type object.pk %}" class="mt-3 space-y-2">
+        {% csrf_token %}
+        <input class="field-input" type="text" name="title" placeholder="Task title" required>
+        <input class="field-input" type="date" name="due_date">
+        <select class="field-input" name="priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+        <select class="field-input" name="assigned_to" required>
+          {% for u in users %}<option value="{{ u.pk }}">{{ u }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn-secondary w-full">Add task</button>
+      </form>
+    </details>
+  </div>
+
+  <!-- Notes -->
+  <div class="card p-5">
+    <h3 class="text-sm font-semibold text-slate-700 mb-3">Notes</h3>
+    <ul class="space-y-3 mb-3">
+      {% for note in object.notes.all %}
+        <li class="text-sm">
+          <p class="text-slate-700">{{ note.body }}</p>
+          <p class="text-xs text-slate-400 mt-0.5">{{ note.author }} · {{ note.created_at|timesince }} ago</p>
+        </li>
+      {% empty %}
+        <li class="text-sm text-slate-400">No notes yet.</li>
+      {% endfor %}
+    </ul>
+    <details>
+      <summary class="text-sm font-medium text-brand-600 cursor-pointer">+ Add note</summary>
+      <form method="post" action="{% url 'webui:note_add' parent_type object.pk %}" class="mt-3 space-y-2">
+        {% csrf_token %}
+        <textarea class="field-input" name="body" rows="3" placeholder="Write a note…" required></textarea>
+        <button type="submit" class="btn-secondary w-full">Add note</button>
+      </form>
+    </details>
+  </div>
+
+  <!-- Activities -->
+  <div class="card p-5">
+    <h3 class="text-sm font-semibold text-slate-700 mb-3">Activity Log</h3>
+    <ul class="space-y-3 mb-3">
+      {% for activity in object.activities.all %}
+        <li class="text-sm">
+          <p class="text-slate-700 font-medium">{{ activity.get_type_display }} — {{ activity.subject }}</p>
+          <p class="text-xs text-slate-400">{{ activity.occurred_at }}{% if activity.duration_minutes %} · {{ activity.duration_minutes }} min{% endif %}</p>
+        </li>
+      {% empty %}
+        <li class="text-sm text-slate-400">No activity logged yet.</li>
+      {% endfor %}
+    </ul>
+    <details>
+      <summary class="text-sm font-medium text-brand-600 cursor-pointer">+ Log activity</summary>
+      <form method="post" action="{% url 'webui:activity_add' parent_type object.pk %}" class="mt-3 space-y-2">
+        {% csrf_token %}
+        <select class="field-input" name="type" required>
+          <option value="call">Call</option>
+          <option value="meeting">Meeting</option>
+          <option value="email">Email</option>
+        </select>
+        <input class="field-input" type="text" name="subject" placeholder="Subject" required>
+        <input class="field-input" type="datetime-local" name="occurred_at" required>
+        <input class="field-input" type="number" name="duration_minutes" placeholder="Duration (minutes)">
+        <button type="submit" class="btn-secondary w-full">Log activity</button>
+      </form>
+    </details>
+  </div>
+</div>

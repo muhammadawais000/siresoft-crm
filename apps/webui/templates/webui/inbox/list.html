@@ -1,0 +1,34 @@
+{% extends "webui/base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block page_title %}Inbox{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'webui:communication_create' %}" class="btn-primary">+ Log Communication</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="divide-y divide-slate-100">
+    {% for log in logs %}
+      <div class="p-4 flex items-start gap-3">
+        <span class="badge {% if log.direction == 'inbound' %}bg-sky-100 text-sky-700{% else %}bg-violet-100 text-violet-700{% endif %} shrink-0 mt-0.5">{{ log.get_direction_display }}</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-slate-900">{{ log.subject|default:log.get_channel_display }}</p>
+          {% if log.body %}<p class="text-sm text-slate-500 truncate">{{ log.body }}</p>{% endif %}
+          <p class="text-xs text-slate-400 mt-0.5">
+            {{ log.get_channel_display }} ·
+            {% if log.lead %}<a class="hover:underline" href="{% url 'webui:lead_detail' log.lead.pk %}">{{ log.lead }}</a>
+            {% elif log.account %}<a class="hover:underline" href="{% url 'webui:account_detail' log.account.pk %}">{{ log.account }}</a>
+            {% elif log.contact %}<a class="hover:underline" href="{% url 'webui:contact_detail' log.contact.pk %}">{{ log.contact }}</a>
+            {% elif log.deal %}<a class="hover:underline" href="{% url 'webui:deal_detail' log.deal.pk %}">{{ log.deal }}</a>
+            {% endif %}
+            · {{ log.created_at|timesince }} ago
+          </p>
+        </div>
+      </div>
+    {% empty %}
+      <p class="p-8 text-center text-slate-400 text-sm">No communications logged yet.</p>
+    {% endfor %}
+  </div>
+  {% include "webui/partials/_pagination.html" %}
+</div>
+{% endblock %}

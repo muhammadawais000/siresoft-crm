@@ -1,0 +1,107 @@
+/*
+  Source file — deliberately kept outside apps/webui/static/, since a
+  raw `@import "tailwindcss";` isn't a real file collectstatic can
+  resolve (it's Tailwind CLI-only syntax); only the compiled output
+  (dashboard.css) belongs under static/.
+
+  Build with the standalone Tailwind v4 CLI (no Node/npm required):
+    ./tailwindcss -i apps/webui/tailwind/input.css \
+                   -o apps/webui/static/webui/css/dashboard.css --minify
+*/
+@import "tailwindcss";
+
+@theme {
+  /* Brand: deep navy-blue, deliberately not Tailwind's stock indigo/violet —
+     reads as enterprise/industrial rather than "default starter template". */
+  --color-brand-50: #eef2fb;
+  --color-brand-100: #d9e2f5;
+  --color-brand-200: #b3c5ec;
+  --color-brand-300: #82a0de;
+  --color-brand-400: #5478cb;
+  --color-brand-500: #3457b2;
+  --color-brand-600: #284490;
+  --color-brand-700: #213774;
+  --color-brand-800: #1c2d5e;
+  --color-brand-900: #17244a;
+  --color-brand-950: #0f1830;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+
+  /* Thin, dark-themed scrollbar for the sidebar nav — the browser default
+     (light grey, ~15px wide) reads as broken against the navy background. */
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-brand-700) transparent;
+  }
+  .sidebar-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--color-brand-700);
+    border-radius: 9999px;
+  }
+  .sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium
+           transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none
+           bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-500;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium
+           transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none
+           bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus:ring-brand-500;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium
+           transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none
+           bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500;
+  }
+  .card {
+    @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+  }
+  .field-label {
+    @apply block text-sm font-medium text-slate-700 mb-1;
+  }
+  .field-input {
+    @apply block w-full rounded-md border-0 py-1.5 px-3 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300
+           placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 text-sm;
+  }
+  .field-error {
+    @apply mt-1 text-sm text-rose-600;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  .table-shell {
+    @apply min-w-full divide-y divide-slate-200;
+  }
+  .table-shell th {
+    @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+  .table-shell td {
+    @apply px-4 py-3 text-sm text-slate-700;
+  }
+  .table-shell tbody tr {
+    @apply border-t border-slate-100 hover:bg-slate-50;
+  }
+  .nav-link {
+    @apply flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-200 hover:bg-brand-800 hover:text-white transition-colors;
+  }
+  .nav-link.active {
+    @apply bg-brand-800 text-white;
+  }
+  .nav-link-disabled {
+    @apply flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-500 cursor-not-allowed;
+  }
+}

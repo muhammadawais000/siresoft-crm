@@ -1,0 +1,84 @@
+<div class="space-y-1">
+  <a href="{% url 'webui:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a href="{% url 'webui:lead_list' %}" class="nav-link {% if 'lead' in request.resolver_match.url_name %}active{% endif %}">
+    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c0-4 4-6 8-6s8 2 8 6"/><path stroke-linecap="round" d="M19 8h3M20.5 6.5v3"/></svg>
+    Leads
+  </a>
+  <a href="{% url 'webui:account_list' %}" class="nav-link {% if 'account' in request.resolver_match.url_name %}active{% endif %}">
+    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1"/><path stroke-linecap="round" d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>
+    Accounts
+  </a>
+  <a href="{% url 'webui:contact_list' %}" class="nav-link {% if 'contact' in request.resolver_match.url_name %}active{% endif %}">
+    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path stroke-linecap="round" d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="8" r="2.5"/><path stroke-linecap="round" d="M16 14.5c2.6.3 4.5 2 4.5 5.5"/></svg>
+    Contacts
+  </a>
+  <a href="{% url 'webui:deal_board' %}" class="nav-link {% if 'deal' in request.resolver_match.url_name %}active{% endif %}">
+    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5-5 4 4 8-8M20 8V4h-4"/></svg>
+    Deals
+  </a>
+  <a href="{% url 'webui:task_list' %}" class="nav-link {% if request.resolver_match.url_name == 'task_list' %}active{% endif %}">
+    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 12l2.5 2.5L16 9"/></svg>
+    Tasks
+  </a>
+</div>
+
+<div class="pt-5 mt-5 border-t border-brand-800">
+  <p class="px-3 text-xs font-semibold uppercase tracking-wide text-brand-400 mb-2">Grow &amp; Sell</p>
+  <div class="space-y-1">
+    <a href="{% url 'webui:campaign_list' %}" class="nav-link {% if 'campaign' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10v4a1 1 0 001 1h2l6 4V5L6 9H4a1 1 0 00-1 1z"/><path stroke-linecap="round" d="M16 9a3 3 0 010 6"/></svg>
+      Marketing
+    </a>
+    <a href="{% url 'webui:quote_list' %}" class="nav-link {% if 'quote' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M8 7.5h5a2.5 2.5 0 010 5H8h5a2.5 2.5 0 010 5H8"/></svg>
+      Billing
+    </a>
+  </div>
+</div>
+
+<div class="pt-5 mt-5 border-t border-brand-800">
+  <p class="px-3 text-xs font-semibold uppercase tracking-wide text-brand-400 mb-2">Support</p>
+  <div class="space-y-1">
+    <a href="{% url 'webui:ticket_list' %}" class="nav-link {% if 'ticket' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6-4h6M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-6l-4 4v-4H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
+      Support
+    </a>
+    <a href="{% url 'webui:communication_list' %}" class="nav-link {% if 'communication' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Inbox
+    </a>
+    <a href="{% url 'webui:document_list' %}" class="nav-link {% if 'document' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path stroke-linecap="round" d="M14 3v5h5"/></svg>
+      Documents
+    </a>
+  </div>
+</div>
+
+<div class="pt-5 mt-5 border-t border-brand-800">
+  <p class="px-3 text-xs font-semibold uppercase tracking-wide text-brand-400 mb-2">Insights &amp; Ops</p>
+  <div class="space-y-1">
+    <a href="{% url 'webui:report_list' %}" class="nav-link {% if 'report' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19V9m6 10V4m6 15v-7"/></svg>
+      Reports
+    </a>
+    <a href="{% url 'webui:workflow_rule_list' %}" class="nav-link {% if 'workflow' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 3L4 14h6l-1 7 9-11h-6l1-7z"/></svg>
+      Automation
+    </a>
+    <a href="{% url 'webui:webhook_list' %}" class="nav-link {% if 'webhook' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path stroke-linecap="round" d="M8 7l7 9M16 7L9.5 16"/></svg>
+      Integrations
+    </a>
+    <a href="{% url 'webui:audit_log_list' %}" class="nav-link {% if 'audit' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1"/><path stroke-linecap="round" d="M8 8h8M8 12h8M8 16h5"/></svg>
+      Audit Log
+    </a>
+    <a href="{% url 'webui:import_job_list' %}" class="nav-link {% if 'import' in request.resolver_match.url_name %}active{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+      Import/Export
+    </a>
+  </div>
+</div>

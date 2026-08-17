@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+.env
+.env.prod
+
+# Real certs must never be committed — nginx/certs/ only ever holds
+# locally-generated test certs or a deploy-time mount target.
+nginx/certs/*.pem
+
+staticfiles/
+media/
+.pytest_cache/
+db.sqlite3

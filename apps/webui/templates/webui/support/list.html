@@ -1,0 +1,39 @@
+{% extends "webui/base.html" %}
+{% load activity_extras %}
+{% block title %}Support{% endblock %}
+{% block page_title %}Support Tickets{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'webui:ticket_create' %}" class="btn-primary">+ New Ticket</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="get" class="flex flex-wrap items-center gap-3 p-4 border-b border-slate-200">
+    <select class="field-input max-w-xs" name="status" onchange="this.form.submit()">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <div class="overflow-x-auto">
+    <table class="table-shell">
+      <thead><tr><th>Subject</th><th>Status</th><th>Priority</th><th>Account</th><th>Assigned to</th></tr></thead>
+      <tbody>
+        {% for ticket in tickets %}
+        <tr>
+          <td><a class="font-medium text-brand-600 hover:underline" href="{% url 'webui:ticket_detail' ticket.pk %}">{{ ticket.subject }}</a></td>
+          <td><span class="badge {% if ticket.status == 'open' %}bg-sky-100 text-sky-700{% elif ticket.status == 'resolved' %}bg-emerald-100 text-emerald-700{% elif ticket.status == 'closed' %}bg-slate-100 text-slate-500{% else %}bg-amber-100 text-amber-700{% endif %}">{{ ticket.get_status_display }}</span></td>
+          <td><span class="badge {{ ticket.priority|priority_badge_class }}">{{ ticket.get_priority_display }}</span></td>
+          <td>{{ ticket.account|default:"—" }}</td>
+          <td>{{ ticket.assigned_to }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-slate-400 py-8">No tickets found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "webui/partials/_pagination.html" %}
+</div>
+{% endblock %}

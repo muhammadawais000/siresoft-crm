@@ -1,0 +1,49 @@
+{% extends "webui/base.html" %}
+{% block title %}Deals{% endblock %}
+{% block page_title %}Deals{% endblock %}
+{% block page_actions %}
+  {% if pipelines.count > 1 %}
+    <form method="get">
+      <select class="field-input" name="pipeline" onchange="this.form.submit()">
+        {% for p in pipelines %}
+          <option value="{{ p.pk }}" {% if pipeline.pk == p.pk %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  {% endif %}
+  <a href="{% url 'webui:deal_create' %}" class="btn-primary">+ New Deal</a>
+{% endblock %}
+
+{% block content %}
+{% if not pipeline %}
+  <div class="card p-8 text-center text-slate-400">No pipeline configured yet. Create one in Django Admin.</div>
+{% else %}
+<div class="flex gap-4 overflow-x-auto pb-4">
+  {% for column in columns %}
+  <div class="flex-shrink-0 w-72">
+    <div class="flex items-center justify-between mb-2 px-1">
+      <h3 class="text-sm font-semibold text-slate-700">{{ column.stage.name }}</h3>
+      <span class="badge bg-slate-200 text-slate-600">{{ column.deals|length }}</span>
+    </div>
+    <div class="space-y-2 min-h-[4rem]">
+      {% for deal in column.deals %}
+      <div class="card p-3">
+        <a href="{% url 'webui:deal_detail' deal.pk %}" class="font-medium text-sm text-slate-900 hover:text-brand-600">{{ deal.name }}</a>
+        <p class="text-xs text-slate-500 mt-0.5">{{ deal.account.name }}</p>
+        <p class="text-sm font-semibold text-slate-900 mt-1">${{ deal.amount|floatformat:0 }}</p>
+        {% if column.next_stage %}
+          <form method="post" action="{% url 'webui:deal_move_stage' deal.pk %}" class="mt-2">
+            {% csrf_token %}
+            <input type="hidden" name="stage_id" value="{{ column.next_stage.id }}">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="text-xs font-medium text-brand-600 hover:underline">Move to {{ column.next_stage.name }} →</button>
+          </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

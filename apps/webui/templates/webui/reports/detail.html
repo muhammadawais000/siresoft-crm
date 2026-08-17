@@ -1,0 +1,22 @@
+{% extends "webui/base.html" %}
+{% block title %}{{ report.name }}{% endblock %}
+{% block page_title %}{{ report.name }}{% endblock %}
+
+{% block content %}
+{{ chart_data|json_script:"report-chart-data" }}
+<div class="card p-5">
+  <p class="text-sm text-slate-500 mb-4">{{ report.get_report_type_display }}</p>
+  <div class="h-80"><canvas id="report-chart"></canvas></div>
+</div>
+
+<script>
+  (function () {
+    const data = JSON.parse(document.getElementById("report-chart-data").textContent);
+    new Chart(document.getElementById("report-chart"), {
+      type: "bar",
+      data: { labels: data.labels, datasets: [{ label: "{{ report.name|escapejs }}", data: data.data, backgroundColor: "#3457b2", borderRadius: 4 }] },
+      options: { plugins: { legend: { display: false } }, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } },
+    });
+  })();
+</script>
+{% endblock %}

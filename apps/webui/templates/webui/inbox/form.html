@@ -1,0 +1,19 @@
+{% extends "webui/base.html" %}
+{% block title %}Log Communication{% endblock %}
+{% block page_title %}Log Communication{% endblock %}
+
+{% block content %}
+<div class="card p-6 max-w-2xl mx-auto">
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="mb-4 rounded-md bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-inset ring-rose-200">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+    {% include "webui/partials/_form_fields.html" %}
+    <div class="flex gap-2 pt-2">
+      <button type="submit" class="btn-primary">Log Communication</button>
+      <a href="{% url 'webui:communication_list' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

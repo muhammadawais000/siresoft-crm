@@ -1,0 +1,27 @@
+{% extends "webui/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block page_actions %}
+  <form method="post" action="{% url 'webui:notification_mark_all_read' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn-secondary">Mark all read</button>
+  </form>
+{% endblock %}
+
+{% block content %}
+<div class="card divide-y divide-slate-100">
+  {% for n in notifications %}
+    <form method="post" action="{% url 'webui:notification_mark_read' n.pk %}" class="flex items-center justify-between gap-4 p-4 {% if not n.is_read %}bg-brand-50/40{% endif %}">
+      {% csrf_token %}
+      <div class="min-w-0">
+        <p class="text-sm font-medium text-slate-900">{{ n.verb }}</p>
+        {% if n.description %}<p class="text-sm text-slate-500 truncate">{{ n.description }}</p>{% endif %}
+        <p class="text-xs text-slate-400 mt-0.5">{{ n.created_at|timesince }} ago</p>
+      </div>
+      {% if not n.is_read %}<button type="submit" class="btn-secondary shrink-0">Open</button>{% endif %}
+    </form>
+  {% empty %}
+    <p class="p-8 text-center text-slate-400 text-sm">No notifications yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

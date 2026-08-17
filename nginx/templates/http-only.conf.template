@@ -1,0 +1,35 @@
+# For deployments with no domain yet — a bare server IP (no CA can issue
+# a certificate for an IP address). Plain HTTP only: no redirect, no SSL
+# block. Swap to nginx/templates/default.conf.template once a real domain
+# points here (see docker-compose.prod.yml).
+server {
+    listen 80;
+    server_name ${BASE_DOMAIN};
+
+    client_max_body_size 20M;  # Document uploads (apps.skeletons.documents)
+
+    location /static/ {
+        alias /app/staticfiles/;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    location /media/ {
+        alias /app/media/;
+        expires 7d;
+        access_log off;
+    }
+
+    location / {
+        proxy_pass http://web:8000;
+        # Host must pass through untouched — TenantMainMiddleware resolves
+        # the tenant schema from this header.
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        proxy_connect_timeout 60s;
+        proxy_read_timeout    60s;
+    }
+}

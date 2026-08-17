@@ -1,0 +1,54 @@
+{% extends "webui/base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+{{ chart_data|json_script:"chart-data" }}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="card p-5">
+    <p class="text-sm text-slate-500">Total Leads</p>
+    <p class="mt-1 text-2xl font-semibold text-slate-900">{{ kpis.total_leads }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-sm text-slate-500">Accounts</p>
+    <p class="mt-1 text-2xl font-semibold text-slate-900">{{ kpis.total_accounts }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-sm text-slate-500">Open Pipeline</p>
+    <p class="mt-1 text-2xl font-semibold text-slate-900">${{ kpis.open_pipeline_value|floatformat:0 }}</p>
+    <p class="text-xs text-slate-400 mt-0.5">{{ kpis.open_deal_count }} open deal{{ kpis.open_deal_count|pluralize }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-sm text-slate-500">Tasks Due Today</p>
+    <p class="mt-1 text-2xl font-semibold text-slate-900">{{ kpis.tasks_due_today }}</p>
+    {% if kpis.tasks_overdue %}
+      <p class="text-xs text-rose-600 mt-0.5 font-medium">{{ kpis.tasks_overdue }} overdue</p>
+    {% else %}
+      <p class="text-xs text-slate-400 mt-0.5">None overdue</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  <div class="card p-5">
+    <h2 class="text-sm font-semibold text-slate-700 mb-4">Lead Status Breakdown</h2>
+    <div class="h-64"><canvas id="chart-lead-status"></canvas></div>
+  </div>
+  <div class="card p-5">
+    <h2 class="text-sm font-semibold text-slate-700 mb-4">Open Pipeline Value by Stage</h2>
+    <div class="h-64"><canvas id="chart-pipeline-stage"></canvas></div>
+  </div>
+  <div class="card p-5">
+    <h2 class="text-sm font-semibold text-slate-700 mb-4">Leads Created — Last 14 Days</h2>
+    <div class="h-64"><canvas id="chart-leads-trend"></canvas></div>
+  </div>
+  <div class="card p-5">
+    <h2 class="text-sm font-semibold text-slate-700 mb-4">Deals Won vs Lost — Last 30 Days</h2>
+    <div class="h-64"><canvas id="chart-deals-outcome"></canvas></div>
+  </div>
+</div>
+
+<script src="{% static 'webui/js/dashboard_charts.js' %}"></script>
+{% endblock %}

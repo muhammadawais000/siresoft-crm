@@ -1,0 +1,16 @@
+{% extends "webui/base.html" %}
+{% block title %}New Report{% endblock %}
+{% block page_title %}New Report{% endblock %}
+
+{% block content %}
+<div class="card p-6 max-w-2xl mx-auto">
+  <form method="post">
+    {% csrf_token %}
+    {% include "webui/partials/_form_fields.html" %}
+    <div class="flex gap-2 pt-2">
+      <button type="submit" class="btn-primary">Create Report</button>
+      <a href="{% url 'webui:report_list' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

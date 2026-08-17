@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'webui/css/dashboard.css' %}">
+</head>
+<body class="h-full bg-brand-950">
+  <div class="flex min-h-full items-center justify-center px-4">
+    <div class="w-full max-w-sm">
+      <div class="flex justify-center mb-6">
+        <div class="h-12 w-12 rounded-lg bg-brand-500 flex items-center justify-center text-white font-bold text-xl">C</div>
+      </div>
+      <div class="card p-8">
+        <h1 class="text-xl font-semibold text-slate-900 mb-1">Sign in</h1>
+        <p class="text-sm text-slate-500 mb-6">{{ request.tenant.name|default:"Welcome back" }}</p>
+
+        {% if form.errors %}
+          <div class="mb-4 rounded-md bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 ring-1 ring-inset ring-rose-200">
+            Invalid username or password.
+          </div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-4">
+            <label class="field-label" for="id_username">Username</label>
+            <input class="field-input" type="text" name="username" id="id_username" autofocus required>
+          </div>
+          <div class="mb-6">
+            <label class="field-label" for="id_password">Password</label>
+            <input class="field-input" type="password" name="password" id="id_password" required>
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button type="submit" class="btn-primary w-full">Sign in</button>
+        </form>
+      </div>
+      <p class="text-sm text-brand-300 mt-6 text-center">
+        New here? <a class="font-medium text-white hover:underline" href="http://{{ base_domain }}{{ base_domain_port_suffix }}/signup/">Create a workspace</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

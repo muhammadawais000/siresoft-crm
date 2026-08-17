@@ -1,0 +1,56 @@
+# Rendered from this template by nginx's own entrypoint (envsubst) at
+# container start — ${BASE_DOMAIN} comes from the `BASE_DOMAIN` env var
+# set in docker-compose.prod.yml, so this file never needs hand-editing
+# per deployment.
+
+# Plain HTTP: redirect everything to HTTPS.
+server {
+    listen 80;
+    server_name ${BASE_DOMAIN} *.${BASE_DOMAIN};
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${BASE_DOMAIN} *.${BASE_DOMAIN};
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    client_max_body_size 20M;  # Document uploads (apps.skeletons.documents)
+
+    # Served directly from the shared volume — never touches Gunicorn/
+    # Django for these paths, which is the whole point of putting Nginx
+    # in front. WhiteNoise stays configured in Django as a fallback (e.g.
+    # for `docker compose up` dev mode, which has no Nginx in front).
+    location /static/ {
+        alias /app/staticfiles/;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    location /media/ {
+        alias /app/media/;
+        expires 7d;
+        access_log off;
+    }
+
+    location / {
+        proxy_pass http://web:8000;
+        # Host must pass through untouched — TenantMainMiddleware resolves
+        # the tenant schema from this header.
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # Matches settings.SECURE_PROXY_SSL_HEADER in config/settings/prod.py
+        # — without this, Django can never see the request as secure and
+        # SECURE_SSL_REDIRECT causes an infinite redirect loop.
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_connect_timeout 60s;
+        proxy_read_timeout    60s;
+    }
+}

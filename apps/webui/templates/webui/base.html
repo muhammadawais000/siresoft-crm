@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full overflow-hidden">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'webui/css/dashboard.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body class="h-full overflow-hidden">
+  <div class="flex h-full">
+    <!-- Sidebar: a true flex sibling (not position:fixed) so its own height
+         is bounded by the flex row's h-full and its <nav> can scroll
+         independently without the fixed-position/pl-64 offset trick, which
+         was fragile once the module list grew long. -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:shrink-0 h-full bg-brand-950">
+      <div class="flex items-center gap-2 px-5 h-16 shrink-0 border-b border-brand-800">
+        <div class="h-8 w-8 rounded-md bg-brand-500 flex items-center justify-center text-white font-bold text-sm">C</div>
+        <span class="text-white font-semibold text-lg tracking-tight">{{ request.tenant.name|default:"CRM" }}</span>
+      </div>
+      <nav class="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1">
+        {% include "webui/partials/module_nav.html" %}
+      </nav>
+      <div class="shrink-0 border-t border-brand-800 p-3">
+        <div class="flex items-center gap-3 px-2 py-2">
+          <div class="h-8 w-8 rounded-full bg-brand-700 flex items-center justify-center text-white text-sm font-medium">
+            {{ request.user.username|slice:":1"|upper }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium text-white truncate">{{ request.user.get_full_name|default:request.user.username }}</p>
+            <p class="text-xs text-brand-300 truncate">{{ request.user.email }}</p>
+          </div>
+        </div>
+        <form method="post" action="{% url 'logout' %}" class="mt-1">
+          {% csrf_token %}
+          <button type="submit" class="nav-link w-full text-left">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Sign out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main column: its own height is bounded, and <main> is the only
+         element that scrolls — the sidebar and header never move. -->
+    <div class="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
+      <header class="shrink-0 flex items-center justify-between h-16 px-6 border-b border-slate-200 bg-white/80 backdrop-blur">
+        <h1 class="text-lg font-semibold text-slate-900">{% block page_title %}Dashboard{% endblock %}</h1>
+        <div class="flex items-center gap-3">
+          <a href="{% url 'webui:notification_list' %}" class="relative p-2 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700" title="Notifications">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            {% if unread_notification_count %}
+              <span class="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-semibold flex items-center justify-center">{{ unread_notification_count }}</span>
+            {% endif %}
+          </a>
+          {% block page_actions %}{% endblock %}
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto px-6 py-6">
+        <!-- Bounded, centered content column — keeps cards/forms/tables from
+             stretching edge-to-edge and looking off-balance on wide screens. -->
+        <div class="max-w-7xl mx-auto">
+          {% if messages %}
+            <div class="mb-4 space-y-2">
+              {% for message in messages %}
+                <div class="rounded-md px-4 py-3 text-sm font-medium
+                  {% if message.tags == 'error' %} bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200
+                  {% else %} bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200 {% endif %}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

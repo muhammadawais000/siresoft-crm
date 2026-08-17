@@ -1,0 +1,19 @@
+{% extends "webui/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'webui:report_create' %}" class="btn-primary">+ New Report</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for report in reports %}
+    <a href="{% url 'webui:report_detail' report.pk %}" class="card p-5 hover:border-brand-300 transition-colors">
+      <p class="font-medium text-slate-900">{{ report.name }}</p>
+      <p class="text-sm text-slate-500 mt-1">{{ report.get_report_type_display }}</p>
+    </a>
+  {% empty %}
+    <p class="col-span-full text-center text-slate-400 py-8">No saved reports yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

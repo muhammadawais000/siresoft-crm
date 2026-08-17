@@ -1,0 +1,37 @@
+{% extends "webui/base.html" %}
+{% block title %}Contacts{% endblock %}
+{% block page_title %}Contacts{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'webui:contact_create' %}" class="btn-primary">+ New Contact</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="get" class="flex flex-wrap items-center gap-3 p-4 border-b border-slate-200">
+    <input class="field-input max-w-xs" type="text" name="q" placeholder="Search contacts…" value="{{ current_q }}">
+    <button type="submit" class="btn-secondary">Search</button>
+  </form>
+  <div class="overflow-x-auto">
+    <table class="table-shell">
+      <thead><tr><th>Name</th><th>Account</th><th>Email</th><th>Phone</th><th>Owner</th></tr></thead>
+      <tbody>
+        {% for contact in contacts %}
+        <tr>
+          <td>
+            <a class="font-medium text-brand-600 hover:underline" href="{% url 'webui:contact_detail' contact.pk %}">{{ contact.full_name }}</a>
+            {% if contact.is_primary %}<span class="badge bg-brand-100 text-brand-700 ml-1">Primary</span>{% endif %}
+          </td>
+          <td>{% if contact.account %}<a class="text-brand-600 hover:underline" href="{% url 'webui:account_detail' contact.account.pk %}">{{ contact.account.name }}</a>{% else %}—{% endif %}</td>
+          <td>{{ contact.email|default:"—" }}</td>
+          <td>{{ contact.phone|default:"—" }}</td>
+          <td>{{ contact.owner }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-slate-400 py-8">No contacts found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "webui/partials/_pagination.html" %}
+</div>
+{% endblock %}
